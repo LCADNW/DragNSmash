@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
-
+using UnityEngine.UI;
+using TMPro;
 public class Collectible : MonoBehaviour
 {
 
@@ -22,6 +23,7 @@ public class Collectible : MonoBehaviour
             // Raise the event instead of directly calling the manager
             CollectibleEventSystem.RaiseCollectibleCollected(type,
            amount);
+
             Destroy(gameObject);
         }
     }

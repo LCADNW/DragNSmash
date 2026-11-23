@@ -5,7 +5,6 @@ using UnityEngine.SocialPlatforms.Impl;
 public class PointCollection : MonoBehaviour
 {
     [SerializeField] int point = 0;
-    [SerializeField] int timer = 60;
     public TMP_Text scoreText;
     private void OnTriggerEnter2D(Collider2D other)
     {

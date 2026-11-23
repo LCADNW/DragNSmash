@@ -3,7 +3,7 @@ using UnityEditor.Rendering.LookDev;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class DragonMovement : MonoBehaviour
+public class DragonMovement : Entity
 {
     [Header("Movement")]
     [SerializeField] float moveSpeed = 10f;
@@ -57,6 +57,12 @@ public class DragonMovement : MonoBehaviour
     public void Move(InputAction.CallbackContext context)
     {
         moveInput = context.ReadValue<Vector2>();
+    }
+
+    public override void Die()
+    {
+        Debug.Log("player died");
+        base.Die();
     }
 
 }

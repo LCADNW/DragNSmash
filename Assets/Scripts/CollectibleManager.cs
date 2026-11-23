@@ -51,7 +51,15 @@ private void OnEnable()
       collectibles[type] = 0;
       collectibles[type] += amount;
       Debug.Log($"{type}: {collectibles[type]}");
+
+      // Notify UI AFTER updating totals
+      CollectibleEventSystem.RaiseCollectiblesUpdated();
+
+
     }
+
+
+
 }
 
 
