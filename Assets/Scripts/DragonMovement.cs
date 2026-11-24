@@ -12,9 +12,11 @@ public class DragonMovement : Entity
     {
         get {  return !isFlying; }
     }
-
     private Rigidbody2D rb;
     private Vector2 moveInput;
+
+   
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
