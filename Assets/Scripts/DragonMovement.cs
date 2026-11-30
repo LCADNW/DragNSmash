@@ -1,8 +1,12 @@
+using TMPro;
 using Unity.VisualScripting;
 using UnityEditor.Rendering.LookDev;
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+using UnityEngine.UI;
+using Unity.Cinemachine;
+using System.Collections;
+using System.Runtime.CompilerServices;
 public class DragonMovement : Entity
 {
     [Header("Movement")]
@@ -15,26 +19,57 @@ public class DragonMovement : Entity
     private Rigidbody2D rb;
     private Vector2 moveInput;
 
-   
+    [Header("Camera")]
+    [SerializeField] CinemachineCamera dragonCamera;
+    [SerializeField] float groundedFOV;
+    [SerializeField] float flyingFOV;
+    [SerializeField] float cameraTransitionSpeed;
+
+    [Header("UI")]
+    [SerializeField] TMP_Text playerHealth;
+    [SerializeField] TMP_Text flyingText;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        UpdateGapCollision();
+        UpdatePlayerHealthUI();
     }
+
+    public override void TakeDamage(float damage)
+    {
+        if (isFlying)
+        {
+            damage *= 2f;
+        }
+        base.TakeDamage(damage);
+        UpdatePlayerHealthUI();
+    }
+
+    private void UpdatePlayerHealthUI()
+    {
+        // instead of putting this in Update(), I wanted to have it play on the TakeDamage method I made!
+        playerHealth.text = "Health: " + currentHealth.ToString();
+    }
+
+    private void UpdateCameraZoom()
+    {
+        // first time using if statement skip: if flying --> use flyingFOV, if not use groundedFOV 
+        float targetFOV = isFlying ? flyingFOV : groundedFOV;
+
+        var lens = dragonCamera.Lens;
+
+        // get lens variable and Mathf.Lerp (transition between value a and b, modified by c) and cycle between the lens, the targetFOV, by the cameraTS
+        lens.OrthographicSize = Mathf.Lerp(lens.OrthographicSize, targetFOV, cameraTransitionSpeed * Time.deltaTime);
+        
+        // puts the changes on and gives the new info back to the lens variable
+        dragonCamera.Lens = lens;
+    }
+  
 
     void FixedUpdate()
     {
         rb.linearVelocity = moveInput * moveSpeed;
-        //debug log check
-        if (isGrounded)
-        {
-            
-        }
-
-        if (isFlying)
-        {
-            
-        }
     }
 
     void Update()
@@ -42,6 +77,7 @@ public class DragonMovement : Entity
         if (isFlying)
         {
             moveSpeed = 20f;
+           
         }
 
        if (isGrounded)
@@ -49,13 +85,40 @@ public class DragonMovement : Entity
             moveSpeed = 10f;
         }
     }
+ private void UpdateGapCollision()
+    {
+        int playerLayer = LayerMask.NameToLayer("Player");
+        int gapLayer = LayerMask.NameToLayer("Gap");
 
+        Physics2D.IgnoreLayerCollision(
+            playerLayer,
+            gapLayer,
+            isFlying
+        );
+    }
+
+    private Coroutine zoomCoroutine;
     public void OnFly()
     {
         isFlying = !isFlying;
+        UpdateGapCollision();
+
+        
+        if (zoomCoroutine != null)
+            StopCoroutine(zoomCoroutine);
+
+        zoomCoroutine = StartCoroutine(CameraZoom());
     }
+     private IEnumerator CameraZoom()
+    {
+        float targetZoom = isFlying ? flyingFOV : groundedFOV;
 
-
+        while (Mathf.Abs(dragonCamera.Lens.OrthographicSize - targetZoom) > 0.01f)
+        {
+            UpdateCameraZoom();
+            yield return null;
+        }
+    }
     public void Move(InputAction.CallbackContext context)
     {
         moveInput = context.ReadValue<Vector2>();
