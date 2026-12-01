@@ -13,12 +13,18 @@ public class Entity : MonoBehaviour
     //allows access from other scripts but doesn't allow them to change value. => is an easy way to get/set.
     public float CurrentHealth => currentHealth;
     public float damage;
-   
+    public float healing;
+    public float contactDamage;
+    public float damageTaken;
     
-    
-    protected virtual void Awake()
+    public virtual void MaxHealthSet(float health)
     {
-        currentHealth = maxHealth;
+        currentHealth = health;
+    }
+    public virtual void Awake()
+    {
+
+        MaxHealthSet(5);
         Debug.Log("awake played");
     }
     
@@ -31,6 +37,16 @@ public class Entity : MonoBehaviour
         {
             Die();
         }
+    }
+
+    public virtual void HealDamage(float healing)
+    {
+        currentHealth += healing;
+        Debug.Log("Healed");
+
+       
+        if (currentHealth >= 5) { currentHealth = 5; }
+
     }
 
     public virtual void Die()

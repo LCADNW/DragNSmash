@@ -1,12 +1,12 @@
-using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.Rendering.LookDev;
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
-using Unity.Cinemachine;
 using System.Collections;
 using System.Runtime.CompilerServices;
+using TMPro;
+using Unity.Cinemachine;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 public class DragonMovement : Entity
 {
     [Header("Movement")]
@@ -43,6 +43,12 @@ public class DragonMovement : Entity
             damage *= 2f;
         }
         base.TakeDamage(damage);
+        UpdatePlayerHealthUI();
+    }
+
+    public override void HealDamage(float healing)
+    {
+        base.HealDamage(healing);
         UpdatePlayerHealthUI();
     }
 
@@ -128,6 +134,8 @@ public class DragonMovement : Entity
     {
         Debug.Log("player died");
         base.Die();
+        
+        GameManager.Instance.ReturnToMenu();
     }
 
 }

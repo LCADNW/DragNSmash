@@ -3,23 +3,24 @@ using UnityEngine;
 public class entityBarricade : Entity
 {
     [Header("Barricade Stats")]
-    [SerializeField] float contactDamage = 1f;
     [SerializeField] float knockbackForce = 5f;
 
-    [SerializeField] Rigidbody2D rb;
 
 
-    private void Start()
+
+    public override void Awake()
     {
-        maxHealth = 3f;
+        base.Awake();
+        MaxHealthSet(5);
     }
+
     private void OnCollisionEnter2D(Collision2D other)
     {
        Entity entity = other.gameObject.GetComponent<Entity>();
         if (entity != null)
         {
             BarricadeAttack(entity);
-            TakeDamage(3);
+            TakeDamage(damageTaken);
         }
 
     }

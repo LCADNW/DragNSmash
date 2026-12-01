@@ -36,6 +36,16 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.LoadScene(resetSceneName);
         nextSceneName = mainMenuSceneName;
+
+        // Reset totals before leaving gameplay
+        if (CollectibleManager.Instance != null)
+        {
+            CollectibleManager.Instance.ResetCollectibles()
+            ;
+        }
+        SceneManager.LoadScene("ResetScene");
+        nextSceneName = "MainMenu";
+
     }
 }
 

@@ -54,11 +54,19 @@ private void OnEnable()
 
       // Notify UI AFTER updating totals
       CollectibleEventSystem.RaiseCollectiblesUpdated();
-
-
     }
 
-
+    public void ResetCollectibles()
+    {
+        foreach (CollectibleType type in
+        System.Enum.GetValues(typeof(CollectibleType)))
+        {
+            collectibles[type] = 0;
+        }
+        // Notify UI to refresh
+        CollectibleEventSystem.RaiseCollectiblesUpdated();
+        Debug.Log("Collectibles reset.");
+    }
 
 }
 
