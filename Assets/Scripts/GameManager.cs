@@ -4,15 +4,12 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
     public string nextSceneName;
-    [SerializeField]
-    private string
-   mainMenuSceneName = "MainMenu";
-    [SerializeField]
-    private string
-    resetSceneName = "TransitionScene";
-    [SerializeField]
-    private string
-   gameplaySceneName = "Level1";
+    public string mainMenuSceneName = "MainMenu";
+    public string resetSceneName = "TransitionScreen";
+    public string gameplaySceneName = "Level1";
+    public string startCutsceneName = "Cutscene1";
+
+
     void Awake()
     {
         if (Instance == null)
@@ -28,10 +25,11 @@ public class GameManager : MonoBehaviour
 
     public void LoadGame()
     {
-
+        nextSceneName = startCutsceneName;
         SceneManager.LoadScene(resetSceneName);
-        nextSceneName = gameplaySceneName;
     }
+
+
     public void ReturnToMenu()
     {
         SceneManager.LoadScene(resetSceneName);
@@ -47,5 +45,24 @@ public class GameManager : MonoBehaviour
         nextSceneName = "MainMenu";
 
     }
+
+    public void AttemptAgain()
+    {
+        //reset collectible, scene transtion into gameplay level
+        SceneManager.LoadScene(resetSceneName);
+
+        if (CollectibleManager.Instance != null)
+        {
+            CollectibleManager.Instance.ResetCollectibles()
+            ;
+        }
+
+        nextSceneName = gameplaySceneName;
+        SceneManager.LoadScene("ResetScene");
+      
+    }
+
+
+
 }
 

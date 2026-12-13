@@ -55,7 +55,7 @@ public class DragonMovement : Entity
     private void UpdatePlayerHealthUI()
     {
         // instead of putting this in Update(), I wanted to have it play on the TakeDamage method I made!
-        playerHealth.text = "Health: " + currentHealth.ToString();
+        playerHealth.text = "Stamina: " + currentHealth.ToString();
     }
 
     private void UpdateCameraZoom()
@@ -135,7 +135,7 @@ public class DragonMovement : Entity
         Debug.Log("player died");
         base.Die();
         
-        GameManager.Instance.ReturnToMenu();
+        GameManager.Instance.AttemptAgain();
     }
 
 }
