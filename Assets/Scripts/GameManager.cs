@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     public string resetSceneName = "TransitionScreen";
     public string gameplaySceneName = "Level1";
     public string startCutsceneName = "Cutscene1";
+    public string romanceSceneName = "RomanceScene";
 
 
     void Awake()
@@ -41,7 +42,7 @@ public class GameManager : MonoBehaviour
             CollectibleManager.Instance.ResetCollectibles()
             ;
         }
-        SceneManager.LoadScene("ResetScene");
+        SceneManager.LoadScene("TransitionScreen");
         nextSceneName = "MainMenu";
 
     }
@@ -58,11 +59,26 @@ public class GameManager : MonoBehaviour
         }
 
         nextSceneName = gameplaySceneName;
-        SceneManager.LoadScene("ResetScene");
+        SceneManager.LoadScene("TransitionScreen");
       
     }
 
+   public void CompleteLevel()
+    {
+        SceneManager.LoadScene(resetSceneName);
 
 
+        nextSceneName = romanceSceneName;
+        SceneManager.LoadScene("TransitionScreen");
+    }
+
+    public void Advance()
+    {
+        SceneManager.LoadScene(resetSceneName);
+
+
+        nextSceneName = gameplaySceneName;
+        SceneManager.LoadScene("TransitionScreen");
+    }
 }
 

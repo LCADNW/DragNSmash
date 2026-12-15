@@ -14,7 +14,7 @@ public class DragonMovement : Entity
     public bool isFlying = false;
     public bool isGrounded
     {
-        get {  return !isFlying; }
+        get { return !isFlying; }
     }
     private Rigidbody2D rb;
     private Vector2 moveInput;
@@ -29,11 +29,27 @@ public class DragonMovement : Entity
     [SerializeField] TMP_Text playerHealth;
     [SerializeField] TMP_Text flyingText;
 
+    [Header("Sprites")]
+[SerializeField] private SpriteRenderer dragonSprite;
+[SerializeField] private Sprite groundedSprite;
+[SerializeField] private Sprite flyingSprite;
+    [SerializeField] private Color damageColor = Color.red;
+    [SerializeField] private float flashDuration = 0.1f;
+
+    private Color originalColor;
+    private Coroutine flashCoroutine;
+
+    [Header("Audio")]
+ [SerializeField] private AudioSource audioSource;
+ [SerializeField] private AudioClip damageSound;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         UpdateGapCollision();
         UpdatePlayerHealthUI();
+        UpdateSprite();
+        originalColor = dragonSprite.color;
     }
 
     public override void TakeDamage(float damage)
@@ -42,8 +58,36 @@ public class DragonMovement : Entity
         {
             damage *= 2f;
         }
+
+        if (damage > 0.4f)
+        {
+            audioSource.PlayOneShot(damageSound);
+
+        }
         base.TakeDamage(damage);
+
+        //dmg flash coroutine begin - after takedamage.
+        if (damage > 0.4f)
+        {
+            if (flashCoroutine != null)
+                StopCoroutine(flashCoroutine);
+
+            flashCoroutine = StartCoroutine(FlashDamage());
+        }
+            
+        //update ui
         UpdatePlayerHealthUI();
+
+       
+    }
+
+    private IEnumerator FlashDamage()
+    {
+        dragonSprite.color = damageColor;
+
+        yield return new WaitForSeconds(flashDuration);
+
+        dragonSprite.color = originalColor;
     }
 
     public override void HealDamage(float healing)
@@ -67,11 +111,11 @@ public class DragonMovement : Entity
 
         // get lens variable and Mathf.Lerp (transition between value a and b, modified by c) and cycle between the lens, the targetFOV, by the cameraTS
         lens.OrthographicSize = Mathf.Lerp(lens.OrthographicSize, targetFOV, cameraTransitionSpeed * Time.deltaTime);
-        
+
         // puts the changes on and gives the new info back to the lens variable
         dragonCamera.Lens = lens;
     }
-  
+
 
     void FixedUpdate()
     {
@@ -83,15 +127,28 @@ public class DragonMovement : Entity
         if (isFlying)
         {
             moveSpeed = 20f;
-           
+
         }
 
-       if (isGrounded)
+        if (isGrounded)
         {
             moveSpeed = 10f;
         }
     }
- private void UpdateGapCollision()
+
+    private void UpdateSprite()
+    {
+        if (isFlying)
+        {
+            dragonSprite.sprite = flyingSprite;
+        }
+        else
+        {
+            dragonSprite.sprite = groundedSprite;
+        }
+    }
+
+    private void UpdateGapCollision()
     {
         int playerLayer = LayerMask.NameToLayer("Player");
         int gapLayer = LayerMask.NameToLayer("Gap");
@@ -108,14 +165,14 @@ public class DragonMovement : Entity
     {
         isFlying = !isFlying;
         UpdateGapCollision();
+        UpdateSprite();
 
-        
         if (zoomCoroutine != null)
             StopCoroutine(zoomCoroutine);
 
         zoomCoroutine = StartCoroutine(CameraZoom());
     }
-     private IEnumerator CameraZoom()
+    private IEnumerator CameraZoom()
     {
         float targetZoom = isFlying ? flyingFOV : groundedFOV;
 
@@ -134,8 +191,13 @@ public class DragonMovement : Entity
     {
         Debug.Log("player died");
         base.Die();
-        
+
         GameManager.Instance.AttemptAgain();
+    }
+
+    public void Win()
+    {
+        GameManager.Instance.CompleteLevel();
     }
 
 }

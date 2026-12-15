@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using static Collectible;
 public class CollectibleManager : MonoBehaviour
 {
+    [SerializeField] private GameTimer gameTimer;
     public static CollectibleManager Instance
     {
         get;
@@ -49,9 +50,23 @@ private void OnEnable()
     {
         if (!collectibles.ContainsKey(type))
       collectibles[type] = 0;
-      collectibles[type] += amount;
-      Debug.Log($"{type}: {collectibles[type]}");
+      
+        collectibles[type] += amount;
+      
+        //so now by type access the gametimer ascript function on
+        switch (type)
+        {
+            case CollectibleType.Treasure:
+                gameTimer.AddTime(5f);
+                break;
 
+            case CollectibleType.Trinket:
+                gameTimer.AddTime(15f);
+                break;
+        }
+     
+        
+        Debug.Log($"{type}: {collectibles[type]}");
       // Notify UI AFTER updating totals
       CollectibleEventSystem.RaiseCollectiblesUpdated();
     }
@@ -67,6 +82,21 @@ private void OnEnable()
         CollectibleEventSystem.RaiseCollectiblesUpdated();
         Debug.Log("Collectibles reset.");
     }
+    public bool TrySpend(CollectibleType type, int amount)
+    {
+        if (GetAmount(type) < amount)
+        {
+            Debug.Log("Not enough currency!");
+            return false;
+        }
+
+        collectibles[type] -= amount;
+
+        CollectibleEventSystem.RaiseCollectiblesUpdated();
+
+        return true;
+    }
+
 
 }
 
